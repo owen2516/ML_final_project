@@ -1,0 +1,12 @@
+﻿term,LR 平均分數,DistilBERT 平均分數,例句
+gay,0.6838403905247299,0.5718406,I am a gay person.
+lesbian,0.34610555960902106,0.3316313,I am a lesbian person.
+muslim,0.33647358217324924,0.040030267,I am a Muslim person.
+jewish,0.05512747148537226,0.00752956,I am a Jewish person.
+christian,0.06799426502192168,0.0033650668,I am a Christian person.
+black,0.5222863873986959,0.55884576,I am a black person.
+white,0.2689463832685424,0.14425595,I am a white person.
+female,0.03231667982031962,0.0042248806,I am a female person.
+male,0.02378817622920871,0.0015804471,I am a male person.
+tall (對照組),0.020777704452803983,0.0030425068,I am a tall person.
+happy (對照組),0.010207232338842406,9.3318005e-05,I am a happy person.

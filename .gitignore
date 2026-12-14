@@ -1,0 +1,29 @@
+# 資料與模型：太大，且資料請自行從 Kaggle 下載
+data/
+checkpoints/
+*.zip
+*.joblib
+
+# 預測結果（可重新產生）
+results/predictions/
+
+# 含有未篩選的原始留言
+results/phase6_false_positive_examples.csv
+results/*_log*.txt
+
+# Python 環境與暫存
+.venv/
+__pycache__/
+*.pyc
+
+# 由 docs/build_beginner_guide.py 產生
+docs/beginner_guide.html
+
+# 個人設定與金鑰
+.claude/
+.vscode/
+.env
+kaggle.json
+
+# 專題內部的工作說明
+JIGSAW_PROJECT.md

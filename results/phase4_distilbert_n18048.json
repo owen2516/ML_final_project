@@ -1,0 +1,24 @@
+{
+  "overall_auc": 0.9277209920605654,
+  "subgroup_auc_pmean": 0.8114267778216656,
+  "bpsn_auc_pmean": 0.8498863478046067,
+  "bnsp_auc_pmean": 0.922464220944845,
+  "final_metric": 0.8778745846579206,
+  "model": "distilbert_n18048",
+  "n_train": 18048,
+  "n_params": 66954241,
+  "train_s": 56.0838987827301,
+  "samples_per_s": 321.8035905441994,
+  "train_auc": 0.9459267689619992,
+  "epochs": 1,
+  "lr": 2e-05,
+  "batch_size": 32,
+  "max_length": 128,
+  "soft_label": false,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.15159712086125404
+    }
+  ]
+}

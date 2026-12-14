@@ -1,0 +1,11 @@
+{
+  "overall_auc": 0.8682706673924566,
+  "subgroup_auc_pmean": 0.7908872587092767,
+  "bpsn_auc_pmean": 0.7374409162221492,
+  "bnsp_auc_pmean": 0.8954693789663528,
+  "final_metric": 0.8230170553225589,
+  "model": "nb",
+  "n_train": 1804874,
+  "fit_s": 230.32197093963623,
+  "n_features": 200000
+}
