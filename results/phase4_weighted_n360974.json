@@ -1,0 +1,25 @@
+{
+  "overall_auc": 0.9598314623493631,
+  "subgroup_auc_pmean": 0.8713123402635367,
+  "bpsn_auc_pmean": 0.8957689107605351,
+  "bnsp_auc_pmean": 0.9542119804181259,
+  "final_metric": 0.9202811734478902,
+  "model": "weighted_n360974",
+  "n_train": 360974,
+  "n_params": 66954241,
+  "train_s": 999.4463095664978,
+  "samples_per_s": 361.17397857676787,
+  "train_auc": 0.9670849138938138,
+  "epochs": 1,
+  "lr": 2e-05,
+  "batch_size": 32,
+  "max_length": 128,
+  "soft_label": false,
+  "id_weight": 2.0,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.13454048252380402
+    }
+  ]
+}

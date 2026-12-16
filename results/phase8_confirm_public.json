@@ -1,0 +1,16 @@
+{
+  "128": {
+    "overall_auc": 0.9652485733483401,
+    "subgroup_auc_pmean": 0.8767424125792759,
+    "bpsn_auc_pmean": 0.8784249831169463,
+    "bnsp_auc_pmean": 0.9660764492365059,
+    "final_metric": 0.9216231045702671
+  },
+  "512": {
+    "overall_auc": 0.9700656907599338,
+    "subgroup_auc_pmean": 0.8941462269599506,
+    "bpsn_auc_pmean": 0.8901299776514904,
+    "bnsp_auc_pmean": 0.9715912770170688,
+    "final_metric": 0.9314832930971109
+  }
+}

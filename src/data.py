@@ -92,6 +92,17 @@ def sample(df: pd.DataFrame, n: int, seed: int = SEED) -> pd.DataFrame:
               .reset_index(drop=True))
 
 
+
+def identity_weights(df: pd.DataFrame, w: float):
+    """
+    偏見改善用的樣本權重：「提到 9 個族群之一、但無毒」的留言給 w，其他給 1，
+    再除以平均值，讓整體權重的平均維持 1（不會等於偷偷改了學習率）。
+    """
+    mention = (df[IDENTITY_COLUMNS].fillna(0) >= 0.5).any(axis=1)
+    out = ((mention & (df["y"] == 0)) * (w - 1.0) + 1.0).to_numpy()
+    return out / out.mean()
+
+
 if __name__ == "__main__":
     # 直接執行 python src/data.py 會把三個檔案都轉好
     for name in FILES:

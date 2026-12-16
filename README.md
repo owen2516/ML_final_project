@@ -15,25 +15,50 @@
 
 ## 結果
 
-測試資料為 `test_private_expanded.csv`（97,320 則），模型都用全部訓練資料訓練。
+測試資料為 `test_private_expanded.csv`（97,320 則），模型都用全部訓練資料訓練（TextCNN 另外留 5% 當驗證資料）。
 
 | 模型 | 整體 AUC | 官方分數 | 訓練時間 |
 |---|---|---|---|
 | Naive Bayes | 0.868 | 0.823 | 3.8 分（CPU） |
 | Logistic Regression | 0.946 | 0.894 | 5.4 分（CPU） |
 | NB-SVM（詞 + 字元 n-gram） | 0.957 | 0.905 | 35.5 分（CPU） |
-| **DistilBERT** | **0.966** | **0.924** | 117.5 分（RTX 4060） |
+| TextCNN | 0.952 | 0.901 | 約 20 分（RTX 4060） |
+| DistilBERT，只讀前 128 個 token | 0.966 | 0.924 | 117.5 分（RTX 4060） |
+| **DistilBERT，預測時讀到 512 個 token** | **0.971** | **0.932** | 同上，不用重新訓練 |
 
 官方分數由整體 AUC 和三種族群偏見 AUC 組成，各占四分之一。
 
 ![模型比較](figures/07_model_comparison.png)
+
+（這張圖還沒有加入 TextCNN 和 512 token 的結果。）
 
 - **資料少時，預訓練模型優勢最大**：DistilBERT 只用 5% 的資料（0.905），就超過用全部資料的 Logistic Regression（0.894）。
 - **模型有族群偏見**：無害的留言沒提到族群時，Logistic Regression 的誤判率是 1.1%；提到同性戀時是 12.0%。DistilBERT 分別是 1.6% 和 6.5%。
 
 ![無害留言的誤判率](figures/06_false_positive_rate.png)
 
-完整數據與分析請見 [results/REPORT_NOTES.md](results/REPORT_NOTES.md)。
+### 延伸實驗
+
+**1. 讓 DistilBERT 讀完長留言**：原本只讀前 128 個 token，約 16% 的留言會被切掉。這些長留言的 AUC 在改讀 512 個 token 後，從 0.889 升到 0.954。這個想法是看過 `test_private` 才想到的，所以另外用沒用過的 `test_public` 確認，官方分數也從 0.922 升到 0.931。
+
+**2. 減少族群偏見**：訓練時加重「提到族群但無毒」的留言，或改用 0–1 的原始毒性分數訓練。下表的 DistilBERT 只用 20% 的資料。
+
+| 模型 | 官方分數 | 誤判率：無毒、提到同性戀 | 抓到率：有毒、提到族群 |
+|---|---|---|---|
+| Logistic Regression | 0.894 | 12.0% | 42.8% |
+| Logistic Regression + 族群加權 | 0.897 | 5.2% | 35.8% |
+| DistilBERT 20% | 0.916 | 7.0% | 50.6% |
+| DistilBERT 20% + 族群加權 | 0.920 | 2.9% | 41.4% |
+| DistilBERT 20% + 原始分數 | 0.920 | 3.4% | 40.9% |
+
+- 族群加權確實減少偏見，代價是漏掉更多提到族群的有毒留言。
+- 原始分數的誤判率較低，主要是因為模型給分整體變低，不代表偏見明顯減少。
+
+**3. 模型在哪裡容易錯**：評分者意見最分歧的留言，DistilBERT 錯約 29%；意見一致的只錯 0.4%。
+
+每個 DistilBERT 設定只訓練過一次，所以小幅差距可能受訓練隨機性影響。數據在 `results/phase8_*`。
+
+前面各階段的數據與分析請見 [results/REPORT_NOTES.md](results/REPORT_NOTES.md)。零基礎說明 PDF、書面報告草稿和 REPORT_NOTES 都還沒有加入延伸實驗，最佳分數仍寫 0.924。
 
 ## 如何執行程式
 
@@ -87,11 +112,24 @@ PyTorch 有好幾 GB，會下載一段時間。
 | 7 | `src.experiments.phase6_bias` | 族群偏見分析，需要先跑完 3、4、5 | |
 | 8 | `src.experiments.phase7_summary` | 整理總表和比較圖 | |
 
+延伸實驗要先跑完上表的 3、4、5：
+
+| 順序 | 指令（前面都要加 `.venv\Scripts\python -m`） | 做什麼 |
+|---|---|---|
+| 9 | `src.experiments.phase8_lr_weight` | Logistic Regression + 族群加權 |
+| 10 | `src.textcnn --n 360974`，再跑 `src.textcnn` | TextCNN（20% 和全部資料） |
+| 11 | `src.transformer --n 360974` | DistilBERT 20%（比較基準） |
+| 12 | `src.transformer --n 360974 --id_weight 2 --tag weighted_n360974` | DistilBERT + 族群加權 |
+| 13 | `src.transformer --n 360974 --soft --tag soft_n360974` | DistilBERT + 原始分數 |
+| 14 | `src.experiments.phase8_analysis` | 比較與錯誤分析，需要先跑完 9–13 |
+| 15 | `src.experiments.phase8_long_text` | 讀 128 和 512 個 token 的比較 |
+| 16 | `src.experiments.phase8_confirm_public` | 用 `test_public` 再確認一次 |
+
 交叉驗證等其他指令寫在各程式開頭的說明。
 
 ### 常見問題
 
-- **沒有 NVIDIA 顯示卡**：跳過第 5 和第 7 項，其他都能跑。
+- **沒有 NVIDIA 顯示卡**：跳過第 5、7 項和第 10 到 16 項，其他都能跑。
 - **出現 `No module named 'src'`**：要先 `cd` 到專案根目錄再執行。
 - **用 Mac**：路徑改成 `.venv/bin/python`，`requirements.txt` 裡的 `torch` 要改成不含 `+cu128` 的版本。圖表的中文字型是微軟正黑體，在 Mac 上可能顯示成方框。我們沒有在 Mac 上測試過。
 - **重跑會覆蓋 `results/` 和 `figures/` 裡的檔案**：想還原就執行 `git restore results figures`。
